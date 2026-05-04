@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ministério Conexão - Atendimento</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+        #chat { border: 1px solid #ccc; height: 300px; overflow-y: scroll; padding: 10px; margin-bottom: 10px; }
+        input { width: 75%; padding: 10px; }
+        button { padding: 10px; background-color: #0056b3; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>Assistente Conexão</h2>
+    <div id="chat">Olá! Como posso te ajudar ou como você gostaria de servir hoje?</div>
+    <input type="text" id="mensagem" placeholder="Digite sua mensagem...">
+    <button onclick="enviar()">Enviar</button>
+
+    <script>
+        async function enviar() {
+            const input = document.getElementById('mensagem');
+            const chat = document.getElementById('chat');
+            const texto = input.value;
+            
+            chat.innerHTML += `<br><b>Você:</b> ${texto}`;
+            input.value = 'Enviando...';
+            input.disabled = true;
+
+            // Envia para o nosso arquivo na Vercel
+            const resposta = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mensagem: texto })
+            });
+            
+            const dados = await resposta.json();
+            chat.innerHTML += `<br><b>Assistente:</b> ${dados.resposta_assistente}`;
+            
+            input.value = '';
+            input.disabled = false;
+        }
+    </script>
+</body>
+</html>
